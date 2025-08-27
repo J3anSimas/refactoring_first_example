@@ -3,6 +3,9 @@ const plays = JSON.parse(fs.readFileSync("plays.json"));
 const invoices = JSON.parse(fs.readFileSync("invoices.json"));
 
 function statement(invoice) {
+  return renderPlainText(invoice);
+}
+function renderPlainText(invoice) {
   let result = `Statement for ${invoice.customer}\n`;
   for (let perf of invoice.performances) {
     result += ` ${playFor(perf).name}: ${usd(amountFor(perf) / 100)} (${
