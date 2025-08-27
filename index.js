@@ -53,7 +53,7 @@ function volumeCreditsFor(aPerformance) {
   return result;
 }
 function format(aNumber) {
-  new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
