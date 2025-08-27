@@ -2,7 +2,7 @@ import fs from "fs";
 const plays = JSON.parse(fs.readFileSync("plays.json"));
 const invoices = JSON.parse(fs.readFileSync("invoices.json"));
 
-function statement(invoice, plays) {
+function statement(invoice) {
   let totalAmount = 0;
   let volumeCredits = 0;
   let result = `Statement for ${invoice.customer}\n`;
