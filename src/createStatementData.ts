@@ -7,7 +7,7 @@ class PerformanceEnhancer {
     }
     get amount(): number {
         let result = 0;
-        switch (this.performance.play?.type) {
+        switch (this.play?.type) {
             case "tragedy":
                 result = 40000;
                 if (this.performance.audience > 30) {
@@ -22,7 +22,7 @@ class PerformanceEnhancer {
                 result += 300 * this.performance.audience;
                 break;
             default:
-                throw new Error(`unknown type: ${this.performance.play.type}`);
+                throw new Error(`unknown type: ${this.play.type}`);
         }
         return result;
     }
@@ -54,8 +54,8 @@ function enrichPerformance(aPerformance: Performance, plays: Record<string, Play
     const calculator = createPerformanceEnhancerCalculator(aPerformance, playFor(aPerformance, plays));
     const result = Object.assign({}, aPerformance);
     result.play = calculator.play;
-    result.amount = amountFor(result, plays);
-    result.volumeCredits = volumeCreditsFor(result, plays);
+    result.amount = calculator.amount;
+    result.volumeCredits = calculator.volumeCredits;
     return result;
 }
 function totalVolumeCredits(data: StatementData): number {
