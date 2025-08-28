@@ -48,12 +48,9 @@ function statement(invoice: Invoice) {
         return result;
     }
     function totalAmount(data: StatementData) {
-        let result = 0;
-        if (data.performances === undefined) return result;
-        for (let perf of data.performances) {
-            result += perf.amount;
-        }
-        return result;
+        if (data.performances === undefined) return 0;
+        return data.performances.reduce((acc, va) => acc + va.amount, 0);
+
     }
     function amountFor(aPerformance: Performance) {
         let result = 0;
