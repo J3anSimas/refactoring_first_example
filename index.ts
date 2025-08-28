@@ -24,28 +24,31 @@ type StatementData = {
 const plays = JSON.parse(fs.readFileSync("plays.json", "utf-8"));
 const invoices = JSON.parse(fs.readFileSync("invoices.json", "utf-8"));
 
-function statement(invoice: Invoice) {
+function statement(invoice: Invoice): string {
+    return renderPlainText(createStatementData(invoice));
+}
+function createStatementData(invoice: Invoice): StatementData {
     const statementData: StatementData = {};
     statementData.customer = invoice.customer;
     statementData.performances = invoice.performances.map(enrichPerformance);
     statementData.totalAmount = totalAmount(statementData);
     statementData.totalVolumeCredits = totalVolumeCredits(statementData);
-    return renderPlainText(statementData);
+    return statementData;
 
-    function enrichPerformance(aPerformance: Performance) {
+    function enrichPerformance(aPerformance: Performance): Performance {
         const result = Object.assign({}, aPerformance);
         result.play = playFor(result);
         result.amount = amountFor(result);
         result.volumeCredits = volumeCreditsFor(result);
         return result;
     }
-    function totalVolumeCredits(data: StatementData) {
+    function totalVolumeCredits(data: StatementData): number {
         return data.performances?.reduce((acc, va) => acc + va.volumeCredits, 0) ?? 0;
     }
-    function totalAmount(data: StatementData) {
+    function totalAmount(data: StatementData): number {
         return data.performances?.reduce((acc, va) => acc + va.amount, 0) ?? 0;
     }
-    function amountFor(aPerformance: Performance) {
+    function amountFor(aPerformance: Performance): number {
         let result = 0;
         switch (aPerformance.play?.type) {
             case "tragedy":
@@ -66,10 +69,10 @@ function statement(invoice: Invoice) {
         }
         return result;
     }
-    function playFor(aPerformance: Performance) {
+    function playFor(aPerformance: Performance): Play {
         return plays[aPerformance.playID];
     }
-    function volumeCreditsFor(aPerformance: Performance) {
+    function volumeCreditsFor(aPerformance: Performance): number {
         let result = 0;
         // add volume credits
         result += Math.max(aPerformance.audience - 30, 0);
@@ -78,25 +81,25 @@ function statement(invoice: Invoice) {
             result += Math.floor(aPerformance.audience / 5);
         return result;
     }
-    function renderPlainText(data: StatementData) {
-        let result = `Statement for ${data.customer}\n`;
-        if (data.performances === undefined) return result;
-        if (data.totalAmount === undefined) return result;
-        for (let perf of data.performances) {
-            result += ` ${perf.play.name}: ${usd(perf.amount / 100)} (${perf.audience
-                } seats)\n`;
-        }
-        result += `Amount owed is ${usd(data.totalAmount / 100)}\n`;
-        result += `You earned ${data.totalVolumeCredits} credits\n`;
-
-        function usd(aNumber: number) {
-            return new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-                minimumFractionDigits: 2,
-            }).format(aNumber);
-        }
-        return result;
+}
+function renderPlainText(data: StatementData): string {
+    let result = `Statement for ${data.customer}\n`;
+    if (data.performances === undefined) return result;
+    if (data.totalAmount === undefined) return result;
+    for (let perf of data.performances) {
+        result += ` ${perf.play.name}: ${usd(perf.amount / 100)} (${perf.audience
+            } seats)\n`;
     }
+    result += `Amount owed is ${usd(data.totalAmount / 100)}\n`;
+    result += `You earned ${data.totalVolumeCredits} credits\n`;
+
+    function usd(aNumber: number): string {
+        return new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 2,
+        }).format(aNumber);
+    }
+    return result;
 }
 console.log(statement(invoices[0]));
