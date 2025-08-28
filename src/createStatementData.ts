@@ -64,15 +64,9 @@ function totalVolumeCredits(data: StatementData): number {
 function totalAmount(data: StatementData): number {
     return data.performances?.reduce((acc, va) => acc + va.amount, 0) ?? 0;
 }
-function amountFor(aPerformance: Performance, plays: Record<string, Play>): number {
-    return new PerformanceEnhancer(aPerformance, playFor(aPerformance, plays)).amount;
-}
 function playFor(aPerformance: Performance, plays: Record<string, Play>): Play {
     if (!aPerformance?.playID) throw new Error(`playID is missing`);
     const play = plays[aPerformance.playID];
     if (!play) throw new Error(`play not found: ${aPerformance.playID}`);
     return play;
-}
-function volumeCreditsFor(aPerformance: Performance, plays: Record<string, Play>): number {
-    return new PerformanceEnhancer(aPerformance, playFor(aPerformance, plays)).volumeCredits;
 }
