@@ -31,7 +31,7 @@ class PerformanceEnhancer {
         // add volume credits
         result += Math.max(this.performance.audience - 30, 0);
         // add extra credit for every ten comedy attendees
-        if ("comedy" === this.performance.play.type)
+        if ("comedy" === this.play.type)
             result += Math.floor(this.performance.audience / 5);
         return result;
     }
