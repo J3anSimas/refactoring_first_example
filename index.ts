@@ -40,12 +40,7 @@ function statement(invoice: Invoice) {
         return result;
     }
     function totalVolumeCredits(data: StatementData) {
-        let result = 0;
-        if (data.performances === undefined) return result;
-        for (let perf of data.performances) {
-            result += perf.volumeCredits;
-        }
-        return result;
+        return data.performances?.reduce((acc, va) => acc + va.volumeCredits, 0) ?? 0;
     }
     function totalAmount(data: StatementData) {
         if (data.performances === undefined) return 0;
