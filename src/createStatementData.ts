@@ -1,4 +1,4 @@
-class PerformanceEnhancer {
+class PerformanceCalculator {
     performance: Performance;
     play: Play;
     constructor(aPerformance: Performance, aPlay: Play) {
@@ -17,7 +17,7 @@ class PerformanceEnhancer {
     }
 
 }
-class TragedyCalculator extends PerformanceEnhancer {
+class TragedyCalculator extends PerformanceCalculator {
     override get amount(): number {
         let result = 40000;
         if (this.performance.audience > 30) {
@@ -26,7 +26,7 @@ class TragedyCalculator extends PerformanceEnhancer {
         return result;
     }
 }
-class ComedyCalculator extends PerformanceEnhancer {
+class ComedyCalculator extends PerformanceCalculator {
     override get amount(): number {
         let result = 30000;
         if (this.performance.audience > 20) {
