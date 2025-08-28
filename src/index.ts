@@ -6,4 +6,4 @@ const invoices = JSON.parse(fs.readFileSync("invoices.json", "utf-8")) as Record
 const firstInvoice = invoices[0];
 if (!firstInvoice) throw new Error("No invoice found");
 console.log(statement(firstInvoice, plays));
-console.log(htmlStatement(firstInvoice, plays));
+// console.log(htmlStatement(firstInvoice, plays));

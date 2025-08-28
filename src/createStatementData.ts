@@ -1,4 +1,11 @@
-
+class PerformanceEnhancer {
+    performance: Performance;
+    play: Play;
+    constructor(aPerformance: Performance, aPlay: Play) {
+        this.play = aPlay;
+        this.performance = aPerformance;
+    }
+}
 export default function createStatementData(invoice: Invoice, plays: Record<string, Play>): StatementData {
     const statementData: StatementData = {};
     statementData.customer = invoice.customer;
@@ -9,8 +16,9 @@ export default function createStatementData(invoice: Invoice, plays: Record<stri
 
 }
 function enrichPerformance(aPerformance: Performance, plays: Record<string, Play>): Performance {
+    const calculator = new PerformanceEnhancer(aPerformance, playFor(aPerformance, plays));
     const result = Object.assign({}, aPerformance);
-    result.play = playFor(result, plays);
+    result.play = calculator.play;
     result.amount = amountFor(result);
     result.volumeCredits = volumeCreditsFor(result);
     return result;
