@@ -43,9 +43,7 @@ function statement(invoice: Invoice) {
         return data.performances?.reduce((acc, va) => acc + va.volumeCredits, 0) ?? 0;
     }
     function totalAmount(data: StatementData) {
-        if (data.performances === undefined) return 0;
-        return data.performances.reduce((acc, va) => acc + va.amount, 0);
-
+        return data.performances?.reduce((acc, va) => acc + va.amount, 0) ?? 0;
     }
     function amountFor(aPerformance: Performance) {
         let result = 0;
