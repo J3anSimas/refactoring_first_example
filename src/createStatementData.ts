@@ -26,6 +26,16 @@ class PerformanceEnhancer {
         }
         return result;
     }
+    get volumeCredits(): number {
+        let result = 0;
+        // add volume credits
+        result += Math.max(this.performance.audience - 30, 0);
+        // add extra credit for every ten comedy attendees
+        if ("comedy" === this.performance.play.type)
+            result += Math.floor(this.performance.audience / 5);
+        return result;
+    }
+
 }
 export default function createStatementData(invoice: Invoice, plays: Record<string, Play>): StatementData {
     const statementData: StatementData = {};
@@ -41,7 +51,7 @@ function enrichPerformance(aPerformance: Performance, plays: Record<string, Play
     const result = Object.assign({}, aPerformance);
     result.play = calculator.play;
     result.amount = amountFor(result, plays);
-    result.volumeCredits = volumeCreditsFor(result);
+    result.volumeCredits = volumeCreditsFor(result, plays);
     return result;
 }
 function totalVolumeCredits(data: StatementData): number {
@@ -59,12 +69,6 @@ function playFor(aPerformance: Performance, plays: Record<string, Play>): Play {
     if (!play) throw new Error(`play not found: ${aPerformance.playID}`);
     return play;
 }
-function volumeCreditsFor(aPerformance: Performance): number {
-    let result = 0;
-    // add volume credits
-    result += Math.max(aPerformance.audience - 30, 0);
-    // add extra credit for every ten comedy attendees
-    if ("comedy" === aPerformance.play.type)
-        result += Math.floor(aPerformance.audience / 5);
-    return result;
+function volumeCreditsFor(aPerformance: Performance, plays: Record<string, Play>): number {
+    return new PerformanceEnhancer(aPerformance, playFor(aPerformance, plays)).volumeCredits;
 }
