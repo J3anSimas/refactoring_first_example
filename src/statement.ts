@@ -1,6 +1,6 @@
 import createStatementData from "./createStatementData";
 
-export function statement(invoice: Invoice, plays: Record<string, Play>): string {
+function statement(invoice: Invoice, plays: Record<string, Play>): string {
     return renderPlainText(createStatementData(invoice, plays));
 }
 function renderPlainText(data: StatementData): string {
@@ -16,6 +16,27 @@ function renderPlainText(data: StatementData): string {
 
     return result;
 }
+function htmlStatement(invoice: Invoice, plays: Record<string, Play>): string {
+    return renderHtml(createStatementData(invoice, plays));
+}
+function renderHtml(data: StatementData) {
+    let result = `<h1>Statement for ${data.customer}</h1>\n`;
+    if (data.performances === undefined) return result;
+    if (data.totalAmount === undefined) return result;
+    result += `<table>\n`;
+    result += `<tr><th>Play</th><th>Seats</th><th>Cost</th></tr>`;
+    for (let perf of data.performances) {
+        result += ` <tr><td>${perf.play.name}</td><td>${perf.audience
+            }</td><td>${usd(perf.amount / 100)}</td></tr>\n`;
+    }
+    result += `</table>\n`;
+    result += `<p>Amount owed is <em>${usd(data.totalAmount / 100)}</em></p>\n`;
+    result += `<p>You earned <em>${data.totalVolumeCredits}</em> credits</p>\n`;
+    return result;
+}
+
+
+
 function usd(aNumber: number): string {
     return new Intl.NumberFormat("en-US", {
         style: "currency",
@@ -23,3 +44,5 @@ function usd(aNumber: number): string {
         minimumFractionDigits: 2,
     }).format(aNumber);
 }
+
+export { statement, htmlStatement };
