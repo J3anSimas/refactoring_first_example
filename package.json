@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "bun index.ts"
+    "start": "bun src/index.ts"
   },
   "keywords": [],
   "author": "",
