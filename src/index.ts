@@ -21,13 +21,13 @@ type StatementData = {
     totalAmount?: number;
     totalVolumeCredits?: number;
 };
-const plays = JSON.parse(fs.readFileSync("plays.json", "utf-8"));
-const invoices = JSON.parse(fs.readFileSync("invoices.json", "utf-8"));
+const plays = JSON.parse(fs.readFileSync("plays.json", "utf-8")) as Record<string, Play>;
+const invoices = JSON.parse(fs.readFileSync("invoices.json", "utf-8")) as Record<string, Invoice>;
 
-function statement(invoice: Invoice): string {
-    return renderPlainText(createStatementData(invoice));
+function statement(invoice: Invoice, plays: Record<string, Play>): string {
+    return renderPlainText(createStatementData(invoice, plays));
 }
-function createStatementData(invoice: Invoice): StatementData {
+function createStatementData(invoice: Invoice, plays: Record<string, Play>): StatementData {
     const statementData: StatementData = {};
     statementData.customer = invoice.customer;
     statementData.performances = invoice.performances.map(enrichPerformance);
@@ -70,7 +70,10 @@ function createStatementData(invoice: Invoice): StatementData {
         return result;
     }
     function playFor(aPerformance: Performance): Play {
-        return plays[aPerformance.playID];
+        if (!aPerformance?.playID) throw new Error(`playID is missing`);
+        const play = plays[aPerformance.playID];
+        if (!play) throw new Error(`play not found: ${aPerformance.playID}`);
+        return play;
     }
     function volumeCreditsFor(aPerformance: Performance): number {
         let result = 0;
@@ -102,4 +105,6 @@ function renderPlainText(data: StatementData): string {
     }
     return result;
 }
-console.log(statement(invoices[0]));
+const firstInvoice = invoices[0];
+if (!firstInvoice) throw new Error("No invoice found");
+console.log(statement(firstInvoice, plays));
